@@ -303,6 +303,46 @@
     });
   }
 
+  /* ---------- home: portfolio carousel (a few recent projects, each picture with a caption that explains it) ---------- */
+  async function buildPortfolioCarousel(host) {
+    if (!host) return;
+    host.innerHTML = skelCards(innerWidth < 700 ? 1 : 3);
+    const rows = await safeList("projects");
+    if (!rows) { host.innerHTML = errMsg(); return; }
+    if (!rows.length) { host.innerHTML = msg("empty"); return; }
+    const when = r => String(r.date || r.year_start || "");
+    const sorted = rows.slice().sort((a, b) => when(b).localeCompare(when(a)));
+    /* projects with a photo come first; at most six examples */
+    const pick = sorted.filter(r => r.image_url).concat(sorted.filter(r => !r.image_url)).slice(0, 6);
+    const yrs = r => r.year_start && r.year_end && String(r.year_start) !== String(r.year_end) ? r.year_start + "–" + r.year_end : String(r.year_start || r.year_end || "");
+    const caption = r => brief(f(r, "summary"), 230) || t("pfc.nocap");
+    host.innerHTML = '<div class="pfc" aria-roledescription="carousel" aria-label="' + esc(t("pfc.t")) + '"><ul class="pfc-track" tabindex="0">' + pick.map((r, i) =>
+      '<li class="pfc-item" aria-roledescription="slide" aria-label="' + (i + 1) + " / " + pick.length + '"><a href="#/projects/' + encodeURIComponent(r.id) + '"><figure>' +
+      '<div class="pfc-media">' + (r.image_url ? '<img src="' + esc(API.img(r.image_url, 1000)) + '" alt="' + esc(f(r, "title")) + '" loading="lazy" decoding="async" onerror="this.remove()">' : tile(r.id, true)) + "</div>" +
+      '<figcaption><p class="card-meta"><span class="card-cat">' + esc(serviceName(r.service) || t("type.projects")) + "</span>" + (yrs(r) ? "<span>" + esc(yrs(r)) + "</span>" : "") + (r.region ? "<span>" + esc(r.region) + "</span>" : "") + "</p>" +
+      "<h3>" + esc(f(r, "title")) + '</h3><p class="pfc-cap">' + esc(caption(r)) + '</p><span class="pfc-more">' + esc(t("pfc.more")) + "</span></figcaption></figure></a></li>").join("") + "</ul>" +
+      (pick.length > 1 ? '<div class="pfc-ctrl"><button type="button" class="pfc-btn" data-pfc="-1" aria-label="' + esc(t("prev")) + '">' + svgI('<path d="m15 6-6 6 6 6"/>') + "</button>" +
+        '<div class="pfc-dots" role="group">' + pick.map((r, i) => '<button type="button" class="pfc-dot" data-i="' + i + '" aria-label="' + (i + 1) + '" aria-current="' + (i === 0) + '"></button>').join("") + "</div>" +
+        '<button type="button" class="pfc-btn" data-pfc="1" aria-label="' + esc(t("next")) + '">' + svgI('<path d="m9 6 6 6-6 6"/>') + "</button></div>" : "") + "</div>";
+    if (pick.length < 2) return;
+    const track = host.querySelector(".pfc-track"), items = [...track.children], dots = [...host.querySelectorAll(".pfc-dot")];
+    const step = () => items[1] ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth;
+    const cur = () => Math.round(track.scrollLeft / Math.max(1, step()));
+    const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    const go = i => { i = i < 0 ? items.length - 1 : i >= items.length ? 0 : i; track.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: smoothOK() ? "smooth" : "auto" }); };
+    const next = () => go(atEnd() ? items.length : cur() + 1);
+    const paint = () => { const i = atEnd() ? items.length - 1 : cur(); dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i))); };
+    let raf = 0; track.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }, { passive: true });
+    host.querySelectorAll("[data-pfc]").forEach(b => b.addEventListener("click", () => (+b.dataset.pfc > 0 ? next() : go(cur() - 1))));
+    dots.forEach(d => d.addEventListener("click", () => go(+d.dataset.i)));
+    track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); next(); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur() - 1); } });
+    let hover = false;
+    const box = host.querySelector(".pfc");
+    box.addEventListener("mouseenter", () => { hover = true; }); box.addEventListener("mouseleave", () => { hover = false; });
+    box.addEventListener("focusin", () => { hover = true; }); box.addEventListener("focusout", () => { hover = false; });
+    if (!reduceMotion) timers.push(setInterval(() => { if (!hover && !document.hidden && document.body.contains(track)) next(); }, 6000));
+  }
+
   /* ---------- newsletter ---------- */
   function newsletter() {
     return '<section class="nl"><div class="wrap nl-in"><div><h2>' + esc(t("nl.t")) + "</h2><p>" + esc(t("nl.d")) + '</p></div><form class="nl-form" id="nlForm" novalidate>' +
@@ -456,24 +496,20 @@
       app.innerHTML =
         '<section class="slider" id="slider" aria-roledescription="carousel" aria-label="CHARIS"></section>' +
         '<section class="sec"><div class="wrap">' + secHead(t("latest.t"), "#/latest") + '<div id="homeLatest"></div></div></section>' +
-        visionBand(true) +
-        '<section class="sec sec-tint fields-sec"><div class="wrap">' + secHead(t("work.t"), "#/work") + '<p class="sec-lead">' + esc(t("work.lead")) + "</p>" + fields() + "</div></section>" + valuesSec() +
-        '<section class="sec"><div class="wrap team-sec"><div class="team-intro">' + secHead(t("team.t"), "#/team") + "<p>" + esc(t("team.lead")) + '</p></div><div id="homeTeam"></div></div></section>' +
+        '<section class="sec sec-tint pfc-sec" aria-labelledby="pfcT"><div class="wrap"><div class="sec-head"><h2 id="pfcT">' + esc(t("pfc.t")) + '</h2><a class="see-all" href="#/projects">' + esc(t("all")) + '</a></div><p class="sec-lead">' + esc(t("pfc.lead")) + '</p><div id="homePortfolio"></div></div></section>' +
         '<section class="sec partners-sec"><div class="wrap">' + secHead(t("partners.t")) + '<div id="partners" class="partners"></div></div></section>' +
-        '<section class="sec exp-sec"><div class="wrap">' + secHead(t("exp.t")) + '<p class="sec-lead">' + esc(t("exp.lead")) + '</p></div><div id="experience" class="experience"></div><div class="wrap"><p class="exp-foot" id="expFoot"></p></div></section>' +
-        newsletter();
-      bindSwipe(); buildSlider(); buildLatest("homeLatest", 6); buildTeam("homeTeam"); buildPartners(); bindNewsletter();
+        '<section class="sec exp-sec"><div class="wrap">' + secHead(t("exp.t")) + '<p class="sec-lead">' + esc(t("exp.lead")) + '</p></div><div id="experience" class="experience"></div><div class="wrap"><p class="exp-foot" id="expFoot"></p></div></section>';
+      buildSlider(); buildLatest("homeLatest", 6); buildPortfolioCarousel(document.getElementById("homePortfolio")); buildPartners();
     },
 
     about() {
       app.innerHTML = pageTop(t("about.t")) + banner("about") +
         '<section class="sec"><div class="wrap ab-profile"><p class="ab-k">' + esc(t("about.profile")) + '</p><div class="prose ab-prose"><p class="big">' + esc(t("about.lead")) + "</p><p>" + esc(t("about.p2")) + "</p><p>" + esc(t("about.p3")) + "</p><p>" + esc(t("about.p4")) + "</p>" +
         "</div></div></section>" +
-        visionBand(false) + songSection() + valuesSec() +
+        songSection() +
         '<section class="sec"><div class="wrap logo-mean"><img src="assets/img/logo-symbol.svg" alt="" width="160" height="160"><div><h2>' + esc(t("about.logo")) + "</h2>" + pillars(false, ["a", "r", "s"]) + "</div></div></section>" +
         '<section class="sec" id="experience-all"><div class="wrap">' + secHead(t("exp.t")) + '<p class="sec-lead">' + esc(t("exp.lead")) + '</p><div id="expGrid"></div></div></section>' +
-        '<section class="sec steps-sec"><div class="wrap">' + secHead(t("steps.t")) + stepCards() + "</div></section>" + newsletter();
-      bindNewsletter(); bindSwipe();
+        "";
       const toExp = pendingPillar === "exp";
       buildExperienceGrid(document.getElementById("expGrid")).then(() => {
         if (toExp) requestAnimationFrame(() => document.getElementById("experience-all").scrollIntoView({ block: "start" }));
@@ -483,7 +519,7 @@
     async services(focus) {
       const jump = '<nav class="svc-jump" aria-label="' + esc(t("svc.jump")) + '"><div class="wrap"><ul>' + PILLARS.map(p => '<li class="sj-g">' + shape(p) + "<span>" + esc(t("p." + p + ".t")) + "</span></li>" +
         SV.filter(s => s.pillar === p).map(s => '<li><a href="#/services" data-svc-jump="' + s.key + '"><span>' + esc(s[lang].t) + "</span></a></li>").join("")).join("") + "</ul></div></nav>";
-      app.innerHTML = pageTop(t("work.t"), t("work.page.lead")) + banner("services") + jump +
+      app.innerHTML = pageTop(t("work.t")) + banner("services") + jump +
         PILLARS.map(p => { const list = SV.filter(s => s.pillar === p), ph = photo("svc_" + p);
           return '<section class="psec psec-' + p + (ph ? " has-photo" : "") + '" id="pillar-' + p + '" aria-labelledby="ph-' + p + '"><div class="psec-bg" aria-hidden="true">' +
             (ph ? '<img onerror="this.parentNode.classList.add(\'no-photo\');this.remove()" src="' + esc(API.img(ph.src, 2000)) + '" alt="" decoding="async" style="object-position:' + esc(ph.pos || "center") + '">' : motif()) + "</div>" +
