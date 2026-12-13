@@ -112,7 +112,7 @@
         video: !!vp, photos: gl.length, date: r.date, added: r.date, href: "#/latest/" + encodeURIComponent(r.id), featured: isTrue(r.featured) };
     }
     if (type === "publications") return { type, id: r.id, cat: typeLabel(r) || t("type.publications"), title: f(r, "title"), text: brief((lang === "en" ? r.subtitle_en : r.subtitle_id) || f(r, "summary")), img: r.cover_url, isCover: !!r.cover_url, date: r.date, added: r.added || r.uploaded || r.date, href: r.url || "#/research", featured: isTrue(r.featured) };
-    return { type, id: r.id, cat: serviceName(r.service) || t("type.projects"), title: f(r, "title"), text: brief(f(r, "summary")), img: r.image_url, date: r.date || (r.year_start ? r.year_start + "-01-01" : ""), added: r.date || (r.year_start ? r.year_start + "-01-01" : ""), href: "#/projects/" + encodeURIComponent(r.id), featured: false };
+    return { type, id: r.id, cat: t("type.projects"), title: f(r, "title"), text: brief(f(r, "summary")), img: r.image_url, date: r.date || (r.year_start ? r.year_start + "-01-01" : ""), added: r.date || (r.year_start ? r.year_start + "-01-01" : ""), href: "#/projects/" + encodeURIComponent(r.id), featured: false };
   }
   const cardBadge = it => it.video ? '<span class="card-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>' + esc(t("media.video")) + "</span>" :
     it.photos > 1 ? '<span class="card-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2" fill="#0E5A55"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#0E5A55" stroke-width="2"/></svg>' + it.photos + " " + esc(t("media.photos")) + "</span>" : "";
@@ -319,7 +319,7 @@
     host.innerHTML = '<div class="pfc" aria-roledescription="carousel" aria-label="' + esc(t("pfc.t")) + '"><ul class="pfc-track" tabindex="0">' + pick.map((r, i) =>
       '<li class="pfc-item" aria-roledescription="slide" aria-label="' + (i + 1) + " / " + pick.length + '"><a href="#/projects/' + encodeURIComponent(r.id) + '"><figure>' +
       '<div class="pfc-media">' + (r.image_url ? '<img src="' + esc(API.img(r.image_url, 1000)) + '" alt="' + esc(f(r, "title")) + '" loading="lazy" decoding="async" onerror="this.remove()">' : tile(r.id, true)) + "</div>" +
-      '<figcaption><p class="card-meta"><span class="card-cat">' + esc(serviceName(r.service) || t("type.projects")) + "</span>" + (yrs(r) ? "<span>" + esc(yrs(r)) + "</span>" : "") + (r.region ? "<span>" + esc(r.region) + "</span>" : "") + "</p>" +
+      '<figcaption><p class="card-meta"><span class="card-cat">' + esc(t("type.projects")) + "</span>" + (yrs(r) ? "<span>" + esc(yrs(r)) + "</span>" : "") + (r.region ? "<span>" + esc(r.region) + "</span>" : "") + "</p>" +
       "<h3>" + esc(f(r, "title")) + '</h3><p class="pfc-cap">' + esc(caption(r)) + '</p><span class="pfc-more">' + esc(t("pfc.more")) + "</span></figcaption></figure></a></li>").join("") + "</ul>" +
       (pick.length > 1 ? '<div class="pfc-ctrl"><button type="button" class="pfc-btn" data-pfc="-1" aria-label="' + esc(t("prev")) + '">' + svgI('<path d="m15 6-6 6 6 6"/>') + "</button>" +
         '<div class="pfc-dots" role="group">' + pick.map((r, i) => '<button type="button" class="pfc-dot" data-i="' + i + '" aria-label="' + (i + 1) + '" aria-current="' + (i === 0) + '"></button>').join("") + "</div>" +
@@ -371,15 +371,6 @@
   const steps = () => '<ol class="steps">' + [1, 2, 3, 4].map(i => "<li><h3>" + esc(t("step" + i + ".t")) + "</h3><p>" + esc(t("step" + i + ".d")) + "</p></li>").join("") + "</ol>";
   const PILLARS = ["a", "r", "s"];
   /* home page: the three fields side by side, each with its list of services (plain text, separated by rules) */
-  const fields = () => '<div class="fields">' + PILLARS.map(p => {
-    const list = SV.filter(s => s.pillar === p);
-    return '<section class="field-col fc-' + p + '" aria-labelledby="fh-' + p + '"><header class="field-h">' + pillarIcon(p) + '<h3 id="fh-' + p + '">' + esc(t("p." + p + ".t")) + '</h3><p class="field-d">' + esc(t("p." + p + ".d")) + "</p></header>" +
-      '<ol class="field-list">' + list.map(s => '<li><a href="#/services" data-pillar="' + s.key + '">' + esc(s[lang].t) + "</a></li>").join("") + "</ol></section>";
-  }).join("") + '</div><p class="fields-more"><a class="btn-text" href="#/services">' + esc(t("work.fields")) + "</a></p>";
-  const pillars = (withLink, keys) => '<ul class="pillars' + ((keys || PILLARS).length === 4 ? " pillars-4" : "") + '">' + (keys || PILLARS).map(p => '<li class="pillar">' + (keys ? shape(p) : pillarIcon(p)) + "<h3>" + esc(t("p." + p + ".t")) + "</h3><p>" + esc(t("p." + p + ".d")) + "</p>" +
-    (withLink ? '<ul class="pl-svcs">' + SV.filter(s => s.pillar === p).map(s => '<li class="hov"><a href="#/services" data-pillar="' + s.key + '">' + svcIcon(s.key) + "<span>" + esc(s[lang].t) + "</span></a></li>").join("") + "</ul>" +
-      '<a href="#/services" data-pillar="' + p + '">' + esc(t("more")) + "</a>" : "") + "</li>").join("") + "</ul>";
-
   /* ---------- flat two-tone glyphs for mission, values, and steps ----------
      white line work (drawn in when the card first appears) over a soft filled shape; one motion part per glyph on hover */
   const L = (d, cls) => '<path class="gl-l' + (cls ? " " + cls : "") + '" pathLength="1" d="' + d + '"/>';
@@ -408,6 +399,52 @@
   /* vision sentence with its key phrase picked out in the accent colour */
   const visionHtml = () => { const v = t("about.vision.d"), h = t("about.vision.hl"), i = h ? v.indexOf(h) : -1;
     return i < 0 ? esc(v) : esc(v.slice(0, i)) + '<em class="vm-hl">' + esc(h) + "</em>" + esc(v.slice(i + h.length)); };
+  /* ---------- decorative illustrations (vector only, built from the CHARIS shapes): page headers, sections, side cards ---------- */
+  const ART = {
+    doc: '<rect x="40" y="24" width="92" height="110" rx="9" class="pa-fill2"/><rect x="58" y="14" width="94" height="116" rx="9" fill="#fff" stroke="#0E5A55" stroke-width="3"/>' +
+      '<path d="M74 42h48M74 56h60M74 70h44M74 84h56M74 98h36M74 112h50" stroke="#6E9C99" stroke-width="4.5" stroke-linecap="round"/><path d="M130 14v28l8-6 8 6V14z" fill="#E8833A"/>',
+    people: '<path d="M52 60Q95 16 138 60" fill="none" stroke="#DCE6E3" stroke-width="3" stroke-dasharray="5 6"/>' +
+      '<circle cx="95" cy="60" r="15" fill="#0E5A55"/><path d="M69 120a26 26 0 0 1 52 0z" fill="#0E5A55"/>' +
+      '<circle cx="50" cy="76" r="12" fill="#6E9C99"/><path d="M30 124a20 20 0 0 1 40 0z" fill="#6E9C99"/>' +
+      '<circle cx="140" cy="76" r="12" fill="#E8833A"/><path d="M120 124a20 20 0 0 1 40 0z" fill="#E8833A"/>',
+    chart: '<path d="M28 126h134" stroke="#DCE6E3" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="40" y="90" width="20" height="36" rx="4" fill="#DCE6E3"/><rect x="68" y="72" width="20" height="54" rx="4" fill="#6E9C99"/><rect x="96" y="56" width="20" height="70" rx="4" fill="#0E5A55"/><rect x="124" y="78" width="20" height="48" rx="4" fill="#6E9C99"/>' +
+      '<path d="M44 78l34-20 28-12 34-18" fill="none" stroke="#E8833A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="28" r="7" fill="#E8833A"/>',
+    news: '<rect x="26" y="18" width="138" height="114" rx="9" fill="#fff" stroke="#0E5A55" stroke-width="3"/><rect x="40" y="32" width="52" height="42" rx="6" fill="#6E9C99"/>' +
+      '<circle cx="56" cy="46" r="6" fill="#E8833A"/><path d="M40 74l18-16 12 9 9-6 13 13z" fill="#0E5A55"/>' +
+      '<path d="M102 36h48M102 49h48M102 62h32M40 90h110M40 103h110M40 116h66" stroke="#DCE6E3" stroke-width="5" stroke-linecap="round"/>',
+    mail: '<rect x="20" y="44" width="112" height="78" rx="10" fill="#fff" stroke="#0E5A55" stroke-width="3"/><path d="M24 50l52 38 52-38" fill="none" stroke="#0E5A55" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M112 16h56a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10h-30l-14 12V66h-12a10 10 0 0 1-10-10V26a10 10 0 0 1 10-10z" fill="#E8833A"/><circle cx="126" cy="41" r="4" fill="#fff"/><circle cx="140" cy="41" r="4" fill="#fff"/><circle cx="154" cy="41" r="4" fill="#fff"/>',
+    shield: '<path d="M95 16l50 18v34c0 32-22 52-50 62-28-10-50-30-50-62V34z" fill="#0E5A55"/><path d="M95 30l36 13v25c0 23-15 38-36 46z" fill="#32736E"/>' +
+      '<path d="M74 74l14 14 28-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="148" cy="26" r="8" fill="#E8833A"/>',
+    search: '<rect x="24" y="22" width="104" height="100" rx="9" class="pa-fill2"/><path d="M40 44h70M40 60h58M40 76h66M40 92h44" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="112" cy="82" r="30" fill="rgba(255,255,255,.65)" stroke="#0E5A55" stroke-width="6"/><path d="M134 104l24 24" stroke="#E8833A" stroke-width="11" stroke-linecap="round"/>',
+    key: '<circle cx="64" cy="76" r="28" fill="none" stroke="#0E5A55" stroke-width="10"/><circle cx="64" cy="76" r="8" fill="#E8833A"/>' +
+      '<path d="M92 76h68M140 76v18M156 76v13" stroke="#0E5A55" stroke-width="10" stroke-linecap="round"/>'
+  };
+  /* one illustration: soft CHARIS shapes behind a white card that holds the themed drawing */
+  const art = (k, cls) => '<div class="' + (cls || "pt-art") + '" aria-hidden="true"><svg viewBox="0 0 360 260" focusable="false">' +
+    '<defs><pattern id="paDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="currentColor"/></pattern></defs>' +
+    '<rect x="4" y="150" width="130" height="104" fill="url(#paDots)"/><rect class="pa-soft pa-d1" x="196" y="4" width="156" height="156" rx="36"/><circle class="pa-soft pa-d2" cx="66" cy="72" r="48"/>' +
+    '<rect class="pa-tile pa-d2" x="300" y="176" width="40" height="40" rx="10"/><circle class="pa-accent pa-d1" cx="40" cy="214" r="16"/>' +
+    '<g class="pa-card"><rect class="pa-shadow" x="85" y="60" width="190" height="150" rx="22"/><rect x="85" y="50" width="190" height="150" rx="22" fill="#fff"/>' +
+    '<g transform="translate(85 50)">' + (ART[k] || ART.doc) + "</g></g></svg></div>";
+  const PAGE_ART = { about: "people", research: "doc", request: "doc", member: "key", projects: "chart", latest: "news", team: "people", contact: "mail", privacy: "shield", search: "search" };
+  const SEC_DECO = '<svg class="sec-deco" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><defs><pattern id="sdDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="currentColor"/></pattern></defs>' +
+    '<rect x="8" y="8" width="112" height="112" fill="url(#sdDots)" class="sd-dots"/><rect class="sd-line" x="118" y="104" width="104" height="104" rx="26"/>' +
+    '<circle class="sd-acc" cx="196" cy="46" r="15"/><circle class="sd-soft" cx="72" cy="172" r="44"/><rect class="sd-tile" x="150" y="30" width="24" height="24" rx="6"/></svg>';
+  function decorate(page) {
+    const hdr = app.querySelector(".page-top");
+    if (hdr && !hdr.querySelector(".pt-art")) { hdr.classList.add("has-art"); hdr.insertAdjacentHTML("beforeend", art(PAGE_ART[page] || "doc")); }
+    let i = 0, plain = 0;
+    app.querySelectorAll(":scope > section.sec, :scope > section.song-sec").forEach(s => {
+      if (s.querySelector(":scope > .sec-deco") || s.querySelector(".side-art")) return;
+      s.classList.add("deco", "deco-" + (i++ % 3));
+      const bg = getComputedStyle(s).backgroundColor;
+      if ((bg === "rgba(0, 0, 0, 0)" || bg === "transparent") && plain++ % 2 === 1) s.classList.add("deco-soft");
+      s.insertAdjacentHTML("afterbegin", SEC_DECO);
+    });
+  }
   const motif = () => '<svg class="vm-motif" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="vm-drift">' +
     '<rect x="40" y="300" width="190" height="190" rx="34"/><circle cx="1080" cy="90" r="120"/><path d="M930 360h170a50 50 0 0 1 50 50v110H980a50 50 0 0 1-50-50z"/><rect x="520" y="-60" width="130" height="130" rx="26" transform="rotate(14 585 5)"/>' +
     '<circle cx="250" cy="70" r="44"/><rect x="760" y="430" width="90" height="90" rx="20"/></g></svg>';
@@ -504,58 +541,14 @@
 
     about() {
       app.innerHTML = pageTop(t("about.t")) + banner("about") +
-        '<section class="sec"><div class="wrap ab-profile"><p class="ab-k">' + esc(t("about.profile")) + '</p><div class="prose ab-prose"><p class="big">' + esc(t("about.lead")) + "</p><p>" + esc(t("about.p2")) + "</p><p>" + esc(t("about.p3")) + "</p><p>" + esc(t("about.p4")) + "</p>" +
+        '<section class="sec"><div class="wrap ab-profile"><div class="ab-side"><p class="ab-k">' + esc(t("about.profile")) + '</p><div class="ab-badge" aria-hidden="true"><img src="assets/img/logo-symbol.svg" alt="" width="120" height="120"></div></div><div class="prose ab-prose"><p class="big">' + esc(t("about.lead")) + "</p><p>" + esc(t("about.p2")) + "</p><p>" + esc(t("about.p3")) + "</p><p>" + esc(t("about.p4")) + "</p>" +
         "</div></div></section>" +
         songSection() +
-        '<section class="sec"><div class="wrap logo-mean"><img src="assets/img/logo-symbol.svg" alt="" width="160" height="160"><div><h2>' + esc(t("about.logo")) + "</h2>" + pillars(false, ["a", "r", "s"]) + "</div></div></section>" +
         '<section class="sec" id="experience-all"><div class="wrap">' + secHead(t("exp.t")) + '<p class="sec-lead">' + esc(t("exp.lead")) + '</p><div id="expGrid"></div></div></section>' +
         "";
       const toExp = pendingPillar === "exp";
       buildExperienceGrid(document.getElementById("expGrid")).then(() => {
         if (toExp) requestAnimationFrame(() => document.getElementById("experience-all").scrollIntoView({ block: "start" }));
-      });
-    },
-
-    async services(focus) {
-      const jump = '<nav class="svc-jump" aria-label="' + esc(t("svc.jump")) + '"><div class="wrap"><ul>' + PILLARS.map(p => '<li class="sj-g">' + shape(p) + "<span>" + esc(t("p." + p + ".t")) + "</span></li>" +
-        SV.filter(s => s.pillar === p).map(s => '<li><a href="#/services" data-svc-jump="' + s.key + '"><span>' + esc(s[lang].t) + "</span></a></li>").join("")).join("") + "</ul></div></nav>";
-      app.innerHTML = pageTop(t("work.t")) + banner("services") + jump +
-        PILLARS.map(p => { const list = SV.filter(s => s.pillar === p), ph = photo("svc_" + p);
-          return '<section class="psec psec-' + p + (ph ? " has-photo" : "") + '" id="pillar-' + p + '" aria-labelledby="ph-' + p + '"><div class="psec-bg" aria-hidden="true">' +
-            (ph ? '<img onerror="this.parentNode.classList.add(\'no-photo\');this.remove()" src="' + esc(API.img(ph.src, 2000)) + '" alt="" decoding="async" style="object-position:' + esc(ph.pos || "center") + '">' : motif()) + "</div>" +
-            '<div class="wrap"><header class="psec-head">' + pillarIcon(p) + '<div><p class="psec-k">' + list.length + " " + esc(t("svc.count")) + '</p><h2 id="ph-' + p + '">' + esc(t("p." + p + ".t")) + "</h2><p>" + esc(t("p." + p + ".d")) + "</p></div>" + (ph ? credit(ph) : "") + "</header>" +
-            '<div class="svc-cards">' + list.map(s => { const sp0 = (cfg.SERVICE_PHOTOS || {})[s.key], sp = sp0 && sp0.src ? Object.assign({}, sp0, { src: safeSrc(sp0.src) }) : null;
-              return '<article class="svc svc-card' + (sp && sp.src ? " has-photo" : "") + '" id="svc-' + s.key + '"><header class="svc-top">' + (sp && sp.src ? '<img class="svc-ph" onerror="this.closest(\'.svc-card\').classList.remove(\'has-photo\');this.remove()" src="' + esc(API.img(sp.src, 1400)) + '" alt="" loading="lazy" decoding="async" style="object-position:' + esc(sp.pos || "center") + '">' : "") +
-                '<span class="ic-tile">' + svcIcon(s.key) + "</span><h3>" + esc(s[lang].t) + "</h3></header>" +
-                '<div class="svc-main"><p>' + esc(s[lang].d) + '</p><p class="svc-label">' + esc(t("svc.scope")) + '</p><ul class="svc-scope">' + s[lang].items.map(i => "<li>" + esc(i) + "</li>").join("") + "</ul>" +
-                '<p class="svc-links"><a class="btn-text" href="#/research" data-svc-repo="' + s.key + '">' + esc(t("svc.allRepo")) + '</a><a class="btn-text" href="#/projects" data-svc-proj="' + s.key + '">' + esc(t("svc.projects")) + "</a></p></div>" +
-                '<div class="svc-out"><p class="svc-label">' + esc(t("svc.outputs")) + '</p><ol class="out-list">' + (s[lang].outputs || []).map(o => "<li><span>" + esc(o[0]) + "</span>" + (o[1] ? "<small>" + esc(o[1]) + "</small>" : "") + "</li>").join("") + "</ol></div>" +
-                '<div class="svc-ex" data-ex="' + s.key + '"><p class="svc-label">' + esc(t("svc.examples")) + '</p><div class="ex-row">' + msg("loading") + "</div></div></article>"; }).join("") +
-            "</div></div></section>"; }).join("") +
-        '<section class="sec steps-sec"><div class="wrap">' + secHead(t("steps.t")) + stepCards() + '<p class="cta-line"><a class="btn" href="#/contact">' + esc(t("svc.ask")) + "</a></p></div></section>";
-      const target = focus && (document.getElementById("svc-" + svcKey(focus)) || document.getElementById("pillar-" + focus));
-      if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
-      app.querySelector(".svc-jump").addEventListener("click", e => {
-        const a = e.target.closest("[data-svc-jump]"); if (!a) return; e.preventDefault();
-        const el = document.getElementById("svc-" + a.dataset.svcJump); if (el) el.scrollIntoView({ behavior: smoothOK() ? "smooth" : "auto", block: "start" });
-      });
-      /* highlight the service currently on screen in the jump bar */
-      if ("IntersectionObserver" in window) {
-        const links = [...app.querySelectorAll("[data-svc-jump]")];
-        const spy = new IntersectionObserver(es => es.forEach(en => {
-          if (!en.isIntersecting) return;
-          links.forEach(l => { const on = "svc-" + l.dataset.svcJump === en.target.id; l.classList.toggle("on", on); if (on) l.scrollIntoView({ block: "nearest", inline: "nearest" }); });
-        }), { rootMargin: "-35% 0px -60% 0px" });
-        app.querySelectorAll(".svc").forEach(el => spy.observe(el));
-      }
-      let repo = [];
-      try { repo = await API.repo(); } catch (e) { /* show empty states */ }
-      app.querySelectorAll("[data-ex]").forEach(box => {
-        const items = repo.filter(r => svcKey(r.service) === box.dataset.ex).sort((a, b) => b.sort_date.localeCompare(a.sort_date)).slice(0, 3);
-        box.querySelector(".ex-row").innerHTML = items.length ? items.map(r =>
-          '<div class="ex">' + '<div class="ex-cover">' + coverBox(r.thumb || r.cover, r.cover, f(r, "title"), r.id, r) + '</div><div class="ex-body"><p class="card-meta"><span class="card-cat">' + esc(typeLabel(r)) + "</span><time>" + fmtDate(r.date_published) + "</time></p>" +
-          '<h4><a href="' + esc(r.url) + '">' + esc(f(r, "title")) + '</a></h4><p class="ex-act">' + (hasFlip(r) ? '<button type="button" class="link-btn"' + flipAttrs(r) + ">" + esc(t("flip.open").replace("{n}", r.preview.length)) + "</button>" : "") + '<a href="' + esc(r.url) + '">' + esc(t("repo.read")) + "</a></p></div></div>").join("")
-          : '<p class="ex-empty">' + esc(t("svc.none")) + "</p>";
       });
     },
 
@@ -571,10 +564,10 @@
       if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("facetWrap").open = false;
       let rows;
       try { rows = await API.repo(); } catch (e) { document.getElementById("repoList").innerHTML = errMsg(); return; }
-      const st = { q: "", type: new Set(), service: new Set(focus && rows.some(r => r.service === focus) ? [focus] : []), year: new Set(), sort: "added" };
+      const st = { q: "", type: new Set(), service: new Set(), year: new Set(), sort: "added" };
       const yr = r => (r.date_published || "").slice(0, 4);
       const typeEn = {}; rows.forEach(r => { typeEn[r.type] = r.type_en || r.type; });
-      const facetDefs = [["type", t("repo.f.type"), r => r.type, v => (lang === "en" ? typeEn[v] || v : v)], ["service", t("repo.f.topic"), r => r.service, v => serviceName(v)], ["year", t("repo.f.year"), yr, v => v]];
+      const facetDefs = [["type", t("repo.f.type"), r => r.type, v => (lang === "en" ? typeEn[v] || v : v)], ["year", t("repo.f.year"), yr, v => v]];
       const years = [...new Set(rows.map(yr))];
       document.getElementById("repoStats").textContent = rows.length + " " + t("repo.products") + (years.length ? ", " + (Math.min(...years) === Math.max(...years) ? Math.min(...years) : Math.min(...years) + (lang === "en" ? " to " : " sampai ") + Math.max(...years)) : "");
       const match = (r, skip) => {
@@ -773,7 +766,6 @@
       const regSub = national ? (regionsHit ? t("pf.k.regions.n").replace("{n}", regionsHit) : "") : t("pf.k.regions.s");
       const kpis = '<ul class="pf-ledger">' +
         fig(rows.length, t("pf.k.projects"), rows.some(r => /sebelum CHARIS/i.test(r.role || "")) ? t("pf.k.projects.s") : "", "", "plan", "#0E5A55") +
-        fig(svcKeys.length, t("pf.k.services"), t("pf.k.services.s").replace("{n}", SV.length), "", "gear", "#34538F") +
         fig(national ? t("pf.k.national") : regionsHit, t("pf.k.regions"), regSub, "", "access", "#C9692A") +
         fig(repo.length, t("pf.k.products"), t("pf.k.products.s"), "#/research", "policy", "#6B4FA0") +
         (tim.length ? fig(tim.length, t("pf.k.partners"), t("pf.k.partners.s"), "#/about", "people", "#B7791F") : "") + "</ul>";
@@ -823,8 +815,8 @@
         '<li><span class="pd-sdg-n" style="background:' + (SDGC[g] || "#52615E") + '">' + g + "</span><span>" + esc(t("sdg." + g) !== "sdg." + g ? t("sdg." + g) : "SDG " + g) + (sdgs[g].size ? "<small>" + esc(t("pf.targets")) + " " + esc([...sdgs[g]].join(", ")) + "</small>" : "") + "</span></li>").join("") + "</ul></section>" : "";
 
       kpiHost.innerHTML = kpis;
-      dash.innerHTML = '<div class="pd">' + chartSvc + chartClient + chartTl + sdgBox + exp + "</div>";
-      const X = window.CharisPFExplorer ? window.CharisPFExplorer(document.getElementById("pfExplorer"), { rows, repo, pcov, t, f, esc, lang, serviceName, svcIcon, svcColor, years, roleLabel, coverBox, shareBox, absHash, SV, img: (u, w) => API.img(u, w), profileHost: document.getElementById("pfProfile"), focus: focus && rows.some(r => r.service === focus) ? focus : "" }) : null;
+      dash.innerHTML = '<div class="pd">' + chartClient + chartTl + sdgBox + exp + "</div>";
+      const X = window.CharisPFExplorer ? window.CharisPFExplorer(document.getElementById("pfExplorer"), { rows, repo, pcov, t, f, esc, lang, serviceName, svcIcon, svcColor, years, roleLabel, coverBox, shareBox, absHash, SV, img: (u, w) => API.img(u, w), profileHost: document.getElementById("pfProfile"), focus: "" }) : null;
 
       dash.addEventListener("click", e => {
         const b = e.target.closest("[data-pf-svc]");
@@ -849,7 +841,7 @@
       if (!n) { app.innerHTML = '<section class="sec"><div class="wrap narrow">' + msg("empty") + "</div></section>"; return; }
       document.title = f(n, "title") + " | CHARIS";
       const MM = window.CHARIS_MEDIA, vp = MM && n.video_url ? MM.parse(n.video_url) : null, gl = MM ? MM.list(n.gallery) : [];
-      app.innerHTML = '<article class="sec"><div class="wrap narrow"><a class="back" href="#/latest">' + esc(t("back")) + '</a><p class="card-meta"><span class="card-cat">' + esc(n.category || t("type.news")) + "</span><time>" + fmtDate(n.date) + "</time></p>" +
+      app.innerHTML = '<header class="page-top art-top"><div class="wrap"><p class="pt-kicker">' + esc(t("nav.latest")) + '</p></div></header><article class="sec"><div class="wrap narrow"><a class="back" href="#/latest">' + esc(t("back")) + '</a><p class="card-meta"><span class="card-cat">' + esc(n.category || t("type.news")) + "</span><time>" + fmtDate(n.date) + "</time></p>" +
         '<h1 class="article-h">' + esc(f(n, "title")) + "</h1>" + (vp ? videoBlock(vp, f(n, "title"), n.image_url || n.thumb_url || gl[0] || "") : "") + (n.image_url && !(vp && (vp.inline || vp.provider !== "link")) ? '<figure class="article-img">' + media(n.image_url, f(n, "title"), n.id, 1600) + "</figure>" : "") +
         '<div class="prose">' + paras(f(n, "body")) + "</div>" + galleryBlock(gl, f(n, "title")) + '<div class="share-row"><span>' + esc(t("share.this")) + "</span>" + shareBox(String(n.id), absHash("#/latest/" + encodeURIComponent(n.id)), f(n, "title")) +
         '<span class="cs-stats" data-stats-for="' + esc(String(n.id)) + '" data-stats-kind="news"></span></div></div></article>' + newsletter();
@@ -863,17 +855,15 @@
     },
 
     contact() {
-      const opts = PILLARS.map(p => '<optgroup label="' + esc(t("p." + p + ".t")) + '">' + SV.filter(s => s.pillar === p).map(s => '<option value="' + s.key + '">' + esc(s[lang].t) + "</option>").join("") + "</optgroup>").join("") + '<option value="other">' + esc(t("form.other")) + "</option>";
       const L = lang === "id" ? ["Alamat", "Email", "Telepon"] : ["Address", "Email", "Phone"];
       app.innerHTML = pageTop(t("nav.contact"), t("contact.lead")) +
         '<section class="sec"><div class="wrap contact"><form class="form" id="contactForm" novalidate>' +
         field("name", "text", true) + field("org", "text", false) + '<div class="row2">' + field("email", "email", true) + field("phone", "tel", false) + "</div>" +
-        '<div class="field"><label for="f-service">' + esc(t("form.service")) + '</label><select id="f-service" name="service"><option value="">' + esc(t("form.choose")) + "</option>" + opts + "</select></div>" +
         '<div class="field"><label for="f-message">' + esc(t("form.message")) + ' <span class="req" aria-hidden="true">*</span></label><textarea id="f-message" name="message" rows="6" required></textarea><p class="field-err" id="e-message"></p></div>' +
         '<div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
         '<p class="consent">' + esc(t("form.consent")) + ' <a href="#/privacy">' + esc(t("f.privacy")) + "</a>.</p>" +
         '<div class="form-end"><button type="submit" class="btn" id="sendBtn">' + esc(t("form.submit")) + '</button><p class="form-status" id="formStatus" role="status"></p></div></form>' +
-        '<aside class="contact-side"><dl><div><dt>' + L[0] + "</dt><dd>" + esc(cfg.ADDRESS) + "</dd></div><div><dt>" + L[1] + "</dt><dd>" + mailLinks("<br>") + "</dd></div><div><dt>" + L[2] + "</dt><dd>" + phoneLinks() + "</dd></div></dl></aside></div></section>";
+        '<aside class="contact-side">' + art("mail", "side-art") + '<dl><div><dt>' + L[0] + "</dt><dd>" + esc(cfg.ADDRESS) + "</dd></div><div><dt>" + L[1] + "</dt><dd>" + mailLinks("<br>") + "</dd></div><div><dt>" + L[2] + "</dt><dd>" + phoneLinks() + "</dd></div></dl></aside></div></section>";
       document.getElementById("contactForm").addEventListener("submit", submitContact);
     },
 
@@ -965,7 +955,7 @@
       const on = a.getAttribute("href").replace("#/", "#") === "#" + navPage;
       a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    if (page === "work") page = "services";                   /* old address keeps working */
+    if (page === "work" || page === "services") page = "";   /* Layanan Kami removed: old addresses open the home page */
     toTop();
     progress();
     topBtn.setAttribute("aria-label", t("totop"));
@@ -974,15 +964,16 @@
     else if (page === "search") out = views.search(decodeURIComponent(id || ""));
     else if (page === "request") out = views.request(decodeURIComponent(id || ""));
     else if (page === "projects" && id) out = views.projects(null, decodeURIComponent(id));
-    else if (page === "services" || page === "research" || page === "projects") out = views[page](pendingPillar);
+    else if (page === "research" || page === "projects") out = views[page](pendingPillar);
     else out = (views[page] || views.home)();
-    const focusing = pendingPillar && page === "services";
+    const focusing = false;
     pendingPillar = null;
     closeMenu();
     app.classList.remove("page-in"); void app.offsetWidth; app.classList.add("page-in");
     if (!focusing) { toTop(); Promise.resolve(out).then(() => { if (!focusing && window.scrollY > 0 && !app.dataset.keep) toTop(); }); }
+    decorate(page);
     reveal();
-    Promise.resolve(out).then(reveal);
+    Promise.resolve(out).then(() => { decorate(page); reveal(); });
   }
 
   /* ---------- motion: page progress bar, reveal on scroll, header state, back to top ---------- */

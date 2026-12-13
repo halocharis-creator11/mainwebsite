@@ -91,10 +91,10 @@ window.CharisPFExplorer = function (host, ctx) {
   host.innerHTML =
     '<div class="pfx2">' +
     '<div class="pfx-tools"><div class="pfx-tools-row"><form class="pfx-search" role="search" onsubmit="return false"><label class="sr-only" for="pfxQ">' + esc(T2("Cari proyek", "Search projects")) + "</label>" + svgI(IC.search) +
-    '<input id="pfxQ" type="search" autocomplete="off" placeholder="' + esc(T2("Cari judul, layanan, wilayah, atau mitra", "Search title, service, region, or partner")) + '"></form>' +
+    '<input id="pfxQ" type="search" autocomplete="off" placeholder="' + esc(T2("Cari judul, wilayah, atau mitra", "Search title, region, or partner")) + '"></form>' +
     '<button type="button" class="pfx-ftoggle" id="pfxFt" aria-expanded="false" aria-controls="pfxFilters">' + svgI(IC.filter) + "<span>" + esc(T2("Filter", "Filters")) + '</span><b id="pfxFn" hidden></b></button></div>' +
     '<div class="pfx-filters" id="pfxFilters">' +
-    '<label><span>' + esc(t("proj.f.service")) + '</span><select id="pfxSvc"></select></label><label><span>' + esc(t("proj.f.client")) + '</span><select id="pfxClient"></select></label>' +
+    '<label><span>' + esc(t("proj.f.client")) + '</span><select id="pfxClient"></select></label>' +
     '<label><span>' + esc(T2("Wilayah", "Region")) + '</span><select id="pfxReg"></select></label><label><span>Status</span><select id="pfxStatus"></select></label>' +
     '<label id="pfxPartnerL" hidden><span>' + esc(T2("Mitra", "Partner")) + '</span><select id="pfxPartner"></select></label></div>' +
     '<div class="pfx-summary"><p id="pfxCount" role="status"></p><div class="pfx-chips" id="pfxChips"></div></div></div>' +
@@ -142,7 +142,6 @@ window.CharisPFExplorer = function (host, ctx) {
   /* ---------- filters and summary ---------- */
   function fillFilters() {
     const opt = (v, l) => '<option value="' + esc(v) + '">' + esc(l) + "</option>";
-    $("pfxSvc").innerHTML = opt("", T2("Semua", "All")) + SV.filter(s => rows.some(r => r.service === s.key)).map(s => opt(s.key, serviceName(s.key))).join("");
     $("pfxClient").innerHTML = opt("", T2("Semua", "All")) + [...new Set(rows.map(r => r.client_type).filter(Boolean))].sort().map(c => opt(c, c)).join("");
     const regs = new Set(); let nat = false;
     cover.forEach(c => { c.prov.forEach(x => regs.add(x)); c.ctry.forEach(x => regs.add(x)); if (c.national) nat = true; });
@@ -151,7 +150,6 @@ window.CharisPFExplorer = function (host, ctx) {
     const parts = [...new Set(rows.flatMap(partnersOf))].sort();
     $("pfxPartnerL").hidden = !parts.length;
     $("pfxPartner").innerHTML = opt("", T2("Semua", "All")) + parts.map(p => opt(p, p)).join("");
-    $("pfxSvc").value = st.svc;
   }
   function rowsNow() {
     const q = st.q.toLowerCase().trim();
@@ -170,7 +168,7 @@ window.CharisPFExplorer = function (host, ctx) {
       return true;
     });
   }
-  const FIELDS = [["svc", "pfxSvc", v => serviceName(v)], ["client", "pfxClient", v => v], ["reg", "pfxReg", v => regLabel(v)], ["status", "pfxStatus", v => t("proj.st." + v)], ["partner", "pfxPartner", v => v]];
+  const FIELDS = [["client", "pfxClient", v => v], ["reg", "pfxReg", v => regLabel(v)], ["status", "pfxStatus", v => t("proj.st." + v)], ["partner", "pfxPartner", v => v]];
   function summary(list) {
     $("pfxCount").innerHTML = T2("Menampilkan <b>" + list.length + "</b> dari " + rows.length + " proyek", "Showing <b>" + list.length + "</b> of " + rows.length + " projects");
     const chips = (st.q ? ['<button type="button" data-clear="q">&ldquo;' + esc(st.q) + '&rdquo;' + svgI(IC.close, 12) + "</button>"] : [])
@@ -188,7 +186,7 @@ window.CharisPFExplorer = function (host, ctx) {
     $("pfxList").innerHTML = list.length ? list.map(r =>
       '<li><button type="button" class="pfx-item' + (st.sel === r.id ? " on" : "") + (r.image_url ? " has-thumb" : "") + '" data-pid="' + esc(r.id) + '" aria-pressed="' + (st.sel === r.id) + '" style="--svc:' + svcColor(r.service) + '">' +
       (r.image_url ? '<span class="pfx-thumb"><img src="' + esc(img(r.image_url, 240)) + '" alt="" loading="lazy" decoding="async"></span>' : "") +
-      '<span class="pfx-item-tags"><span class="pf-svc">' + svcIcon(r.service, "ic-mini") + esc(serviceName(r.service)) + '</span><span class="pj-status st-' + esc(r.status || "") + '">' + esc(t("proj.st." + (r.status || "selesai"))) + "</span></span>" +
+      '<span class="pfx-item-tags"><span class="pj-status st-' + esc(r.status || "") + '">' + esc(t("proj.st." + (r.status || "selesai"))) + "</span></span>" +
       "<strong>" + esc(f(r, "title")) + '</strong><span class="pfx-item-meta"><span>' + svgI(IC.place, 14) + esc(areaText(r)) + "</span>" + (years(r) ? "<span>" + svgI(IC.time, 14) + esc(years(r)) + "</span>" : "") + (outLinks(r).length ? '<span class="pfx-links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>' + outLinks(r).length + " " + esc(T2("luaran", "outputs")) + "</span>" : "") + "</span></button></li>").join("")
       : '<li class="state">' + esc(T2("Tidak ada proyek yang cocok. Ubah kata kunci atau filter.", "No matching projects. Change the keywords or filters.")) + "</li>";
     paintMain();
@@ -238,7 +236,7 @@ window.CharisPFExplorer = function (host, ctx) {
         tr(T2("Periode", "Period"), [years(r), r.duration_months ? r.duration_months + " " + t("proj.months") : ""].filter(Boolean).join(", ")) +
         tr("Status", t("proj.st." + (r.status || "selesai"))) + tr(t("proj.role"), roleLabel(r.role))) +
       grp(T2("Lingkup teknis", "Technical scope"),
-        tr(t("proj.f.service"), serviceName(r.service)) + tr(T2("Komponen sistem kesehatan", "Health system building block"), comp !== "comp." + r.component ? comp : "") +
+        tr(T2("Komponen sistem kesehatan", "Health system building block"), comp !== "comp." + r.component ? comp : "") +
         tr(t("proj.methods"), f(r, "methods")) + tr(t("proj.capacity"), f(r, "capacity"))) +
       grp(T2("Kemitraan dan hasil", "Partnerships and results"),
         tr(t("proj.partners"), nm ? r.partners : "") + tr(T2("Kontribusi SDG", "SDG contribution"), sdgs.map(s => "SDG " + s.g + (s.tgt ? " (" + s.tgt + ")" : "")).join(", ")) +
@@ -254,7 +252,7 @@ window.CharisPFExplorer = function (host, ctx) {
       (r.image_url ? '<button type="button" class="pfp-photo" data-zoom="' + esc(img(r.image_url, 2000)) + '" data-alt="' + esc(f(r, "title")) + '" aria-label="' + esc(T2("Perbesar foto kegiatan", "Enlarge the activity photo")) + '"><img src="' + esc(img(r.image_url, 1200)) + '" alt="' + esc(T2("Foto kegiatan: ", "Activity photo: ") + f(r, "title")) + '" decoding="async"></button>' : "") +
       '<div class="pfp-head-in">' +
       '<p class="pfp-kicker">' + esc(T2("Profil proyek", "Project profile")) + '<span class="pfp-id">' + esc(r.id) + "</span></p>" +
-      '<p class="pf-item-tags"><span class="pf-svc">' + svcIcon(r.service, "ic-mini") + esc(serviceName(r.service)) + '</span><span class="pj-status st-' + esc(r.status || "") + '">' + esc(t("proj.st." + (r.status || "selesai"))) + "</span>" +
+      '<p class="pf-item-tags"><span class="pj-status st-' + esc(r.status || "") + '">' + esc(t("proj.st." + (r.status || "selesai"))) + "</span>" +
       (/sebelum CHARIS/i.test(r.role || "") ? '<span class="pj-prior" title="' + esc(t("proj.prior.d")) + '">' + esc(t("proj.prior")) + "</span>" : "") + "</p>" +
       '<h2 id="pfpTitle">' + esc(f(r, "title")) + "</h2>" +
       '<ul class="pfp-facts"><li>' + svgI(IC.client) + "<span><small>" + esc(T2("Klien", "Client")) + "</small>" + esc(nm && r.client ? r.client : r.client_type || "") + "</span></li>" +
@@ -332,7 +330,7 @@ window.CharisPFExplorer = function (host, ctx) {
 
   return {
     ready,
-    filterService(k) { ready.then(() => { st.svc = st.svc === k ? "" : k; $("pfxSvc").value = st.svc; refresh(); }); },
+    filterService() { },
     select(id, how) { ready.then(() => select(id, how)); }
   };
 };
