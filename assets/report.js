@@ -79,6 +79,7 @@
       const draw = () => { el.innerHTML = CS.html({ id: el.dataset.shareId, url: location.origin + location.pathname, title: getLang() === "en" && meta.title_en ? meta.title_en : (meta.title_id || document.title), label: getLang() === "en" ? "Share" : "Bagikan" }); };
       draw(); document.addEventListener("charis:lang", draw);
     });
+    if (meta.id && CS.setPage) CS.setPage(meta.id);                 /* file links on this page count as downloads of this product */
     if (meta.id) CS.track(meta.id, "read");
     CS.paint();
   }

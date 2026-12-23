@@ -23,27 +23,64 @@ window.CharisShare = (function () {
   };
 
   /* ---------- counters ---------- */
-  let statsP = null;
+  let statsP = null, statsAt = 0;
   const demoKey = "charis_stats_demo";
   const demoGet = () => { try { return JSON.parse(localStorage.getItem(demoKey) || "{}"); } catch (e) { return {}; } };
   function stats() {
-    if (statsP) return statsP;
+    if (statsP && Date.now() - statsAt < 60000) return statsP;
+    statsAt = Date.now();
     statsP = API
-      ? fetch(API + "?action=stats").then(r => r.json()).then(j => (j && j.ok ? j.data : {})).catch(() => ({}))
+      ? fetch(API + "?action=stats", { cache: "no-store" }).then(r => r.json()).then(j => (j && j.ok ? j.data : {})).catch(() => ({}))
       : Promise.resolve(demoGet());
     return statsP;
   }
   const FIELD = { read: "reads", download: "downloads", share: "shares" };
   const today = () => new Date().toISOString().slice(0, 10);
   function once(key) { try { if (localStorage.getItem(key)) return false; localStorage.setItem(key, "1"); return true; } catch (e) { return true; } }
-  function track(id, event) {
+  function track(id, event, opts) {
     if (!id || !FIELD[event]) return;
+    const local = opts && opts.local;
     if (event === "read" && !once("charis_read_" + id + "_" + today())) return;      /* one read per browser per day */
     stats().then(s => { s[id] = s[id] || {}; s[id][FIELD[event]] = (Number(s[id][FIELD[event]]) || 0) + 1; paint(); });
+    if (local) return;                                                               /* already counted by the server (member download) */
     if (API) {
-      fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "track", id: id, event: event }) }).catch(() => {});
+      const body = JSON.stringify({ action: "track", id: id, event: event });
+      try { fetch(API, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body }).catch(() => {}); }
+      catch (e) { try { navigator.sendBeacon(API, new Blob([body], { type: "text/plain;charset=utf-8" })); } catch (e2) { /* ignore */ } }
     } else { const d = demoGet(); d[id] = d[id] || {}; d[id][FIELD[event]] = (Number(d[id][FIELD[event]]) || 0) + 1; try { localStorage.setItem(demoKey, JSON.stringify(d)); } catch (e) { /* ignore */ } }
   }
+  /* ---------- downloads of open files ----------
+     Every click on a link to a file of this site (PDF, ZIP, spreadsheet, Word ...) counts as one download of the
+     product it belongs to, once per file per browser per day. The product id comes from the nearest
+     [data-download-id], else from the page (setPage, called by report.js), else from the page's share button.
+     Citation files, the 5-page preview, covers and thumbnails are not counted. Full PDFs given by request are
+     counted by the server when a member downloads them (memberDownload), so blob: links are ignored here. */
+  const FILE_RE = /\.(pdf|zip|rar|7z|xlsx?|csv|docx?|pptx?|odt|ods)$/i;
+  const SKIP_RE = /(^|\/)(cite\.(bib|ris)|pratinjau\.pdf|sampul\.[a-z0-9]+|auto-[^/]*)$/i;
+  let pageId = "";
+  function setPage(id) { pageId = String(id || ""); }
+  function downloadId(a) {
+    const own = a.closest("[data-download-id]");
+    if (own) return own.getAttribute("data-download-id");
+    if (pageId) return pageId;
+    const slot = document.querySelector("[data-share-slot][data-share-id]");
+    return slot ? slot.getAttribute("data-share-id") : "";
+  }
+  function onFileClick(e) {
+    if (e.type === "auxclick" && e.button !== 1) return;
+    const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    let u; try { u = new URL(a.getAttribute("href"), location.href); } catch (err) { return; }
+    if (u.origin !== location.origin || !FILE_RE.test(u.pathname) || SKIP_RE.test(u.pathname)) return;
+    const id = downloadId(a);
+    if (!id || !once("charis_dl_" + id + "_" + u.pathname + "_" + today())) return;
+    track(id, "download");
+  }
+  document.addEventListener("click", onFileClick, true);
+  document.addEventListener("auxclick", onFileClick, true);
+  /* a member download was counted by the server: show it on screen at once */
+  const noteDownload = id => track(id, "download", { local: true });
+
   const nf = v => new Intl.NumberFormat(lang() === "en" ? "en-GB" : "id-ID").format(Number(v) || 0);
   function statsHtml(s, noDownloads) {
     s = s || {};
@@ -138,5 +175,5 @@ window.CharisShare = (function () {
     (document.head || document.documentElement).appendChild(st);
   }
 
-  return { html, track, stats, statsHtml, paint, close, icon: I };
+  return { html, track, stats, statsHtml, paint, close, icon: I, setPage, noteDownload };
 })();

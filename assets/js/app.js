@@ -712,6 +712,7 @@
             const a = document.createElement("a"); a.href = url; a.download = d.name; document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
             s.textContent = t("mem.dlDone"); s.classList.add("ok");
+            if (CS && CS.noteDownload) CS.noteDownload(b.dataset.dl);          /* the server already counted it */
           } catch (err) { s.textContent = t(err.message === "demo" ? "mem.dlDemo" : "mem.dlErr"); s.classList.add("err"); }
           b.disabled = false;
         }));
