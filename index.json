@@ -1,7 +1,61 @@
 {
-  "generated": "2026-11-19",
-  "count": 8,
+  "generated": "2026-12-23",
+  "count": 9,
   "items": [
+    {
+      "id": "CHARIS-2026-009",
+      "slug": "2026-12-kesehatan-perempuan-sepanjang-hayat",
+      "url": "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/",
+      "type": "Laporan penelitian",
+      "type_en": "Research report",
+      "series": "",
+      "subtitle_id": "Analisis data WHO tentang kematian, disabilitas, dan ketimpangan, serta simulasi pencegahan kanker serviks",
+      "subtitle_en": "An analysis of WHO estimates of mortality, disability and inequality, with a cervical cancer simulation",
+      "title_id": "Hidup Lebih Lama, tetapi Lebih Lama Sakit: Kesehatan Perempuan Sepanjang Daur Kehidupan, 2000 sampai 2023",
+      "title_en": "Longer Lives, More Years in Poor Health: Women’s Health across the Life Course, 2000–2023",
+      "abstract_id": "Latar belakang: Perempuan hidup lebih lama daripada laki-laki, tetapi juga lebih lama sakit. Laporan ini mencari penyebabnya, melihat jarak layanan kesehatan antara perempuan kaya dan miskin, dan menghitung berapa kematian akibat kanker serviks yang dapat dicegah. Metode: Data berasal dari WHO Global Health Estimates 2023, Global Health Observatory, dan Health Inequality Data Repository. Perubahan jumlah kematian serta selisih perempuan dan laki-laki dipecah menurut komponennya dengan metode demografi. Ketimpangan diukur dengan indeks kemiringan ketimpangan (slope index of inequality, SII). Mikrosimulasi yang dikalibrasi dengan estimasi WHO membandingkan cakupan saat ini dengan target 90–70–90. Pelaporan mengikuti GATHER dan CHEERS 2022. Hasil: Pada 2023, perempuan hidup 12,0 tahun dalam kondisi sakit dan laki-laki 9,0 tahun. Umur yang lebih panjang menjelaskan 1,4 tahun dari selisih ini. Sisanya, 1,6 tahun, terjadi karena perempuan lebih banyak mengalami disabilitas pada usia yang sama, dan 64% di antaranya muncul pada usia 15 sampai 49 tahun. Pada usia ini, kematian turun 17% sejak 2000, tetapi tahun hidup sehat yang hilang akibat disabilitas naik 32%. Untuk pemeriksaan kehamilan minimal empat kali, median jarak antara perempuan terkaya dan termiskin adalah 23 poin persentase. Jika target kanker serviks tercapai, 1.226 kematian per 100.000 anak perempuan dapat dicegah di negara berpendapatan rendah dan 685 di negara berpendapatan menengah bawah. Kesimpulan: Angka kematian saja tidak cukup untuk memahami kebutuhan kesehatan perempuan usia 15 sampai 49 tahun. Laporan kesehatan perempuan perlu menampilkan disabilitas dan ketimpangan di samping kematian.",
+      "abstract_en": "Background: Women live longer than men but spend more years in poor health. This report examines where those additional years come from, how access to essential care differs by household wealth, and what could be gained by preventing one cause, cervical cancer. Methods: The analysis uses WHO’s Global Health Estimates 2023, Global Health Observatory and Health Inequality Data Repository. Changes in deaths and the gap between women and men were separated into their components by formal demographic methods. Inequality was measured with the slope index of inequality. A microsimulation calibrated to WHO’s estimates compared current coverage with the 90–70–90 targets. Reporting follows GATHER and CHEERS 2022. Results: In 2023, women spent 12.0 years in poor health and men 9.0. Longer life explains 1.4 years of the difference and higher disability rates at the same age 1.6 years; 64% of the second part arises at ages 15–49 years. At these ages, deaths have fallen by 17% since 2000, while years of healthy life lost due to disability have risen by 32%. The median gap in coverage of four antenatal visits between the richest and the poorest women was 23 percentage points. Meeting the cervical cancer targets would avert 1,226 deaths per 100,000 girls in low-income countries and 685 in lower-middle-income countries. Conclusions: Statistics on deaths alone understate the health needs of women aged 15–49 years. Reports on women’s health should present disability and wealth gaps beside mortality.",
+      "authors": [
+        {
+          "name": "Ngakan Putu Anom Harjana",
+          "affiliation": "CHARIS (Center for Health Analytics, Research and Integrated Services), Yayasan Peduli Insan Rentan, Gianyar, Bali, Indonesia"
+        }
+      ],
+      "date_published": "2026-12-23",
+      "uploaded": "2026-12-23",
+      "added": "2026-12-23T08:49:12.692Z",
+      "sort_date": "2026-12-23",
+      "language": "id",
+      "keywords": [
+        "kesehatan perempuan",
+        "daur kehidupan",
+        "disabilitas",
+        "harapan hidup sehat",
+        "ketimpangan kesehatan",
+        "kanker serviks",
+        "HPV",
+        "mikrosimulasi",
+        "efektivitas biaya"
+      ],
+      "service": "analytics",
+      "project_id": "",
+      "doi": "10.5281/zenodo.25558379",
+      "license": "CC BY 4.0",
+      "pages": 24,
+      "version": "1",
+      "cover": "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/sampul.jpg",
+      "thumb": "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/auto-thumb.jpg",
+      "preview": [
+        "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/auto-p1.jpg",
+        "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/auto-p2.jpg",
+        "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/auto-p3.jpg",
+        "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/auto-p4.jpg",
+        "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/auto-p5.jpg"
+      ],
+      "pdf_summary": "repositori/2026-12-kesehatan-perempuan-sepanjang-hayat/files/policy-brief.pdf",
+      "full_pdf": "request",
+      "featured": true
+    },
     {
       "id": "CHARIS-2026-001",
       "slug": "2026-11-rtl-peta-jalan-2030-klinik-komunitas",
