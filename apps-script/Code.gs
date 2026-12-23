@@ -750,7 +750,9 @@ function memberDownload_(mtoken, reportId) {
 /* ============================================================
    PUBLIC COUNTERS (reads, downloads, shares)
    ============================================================ */
-const STAT_EVENTS = { read: 'reads', share: 'shares' };   /* downloads are only counted by memberDownload_ */
+/* reads, shares and downloads of open files come from the browser (track);
+   full PDFs given by request are counted by memberDownload_ when a member downloads them */
+const STAT_EVENTS = { read: 'reads', share: 'shares', download: 'downloads' };
 function publicStats_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('stats_pub');
   if (hit) return JSON.parse(hit);
